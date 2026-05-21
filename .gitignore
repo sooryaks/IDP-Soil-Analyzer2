@@ -1,0 +1,15 @@
+# Ignore python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore model files (trained on startup)
+*.pkl
+
+# Ignore virtual environments
+venv/
+.venv/
+env/
+
+# Ignore streamlit configs
+.streamlit/

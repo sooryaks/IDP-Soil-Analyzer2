@@ -1,0 +1,5 @@
+Report ID     : KA-BLR-2024-0471
+Nitrogen (N)            145         kg/ha
+Phosphorus (P)          28          kg/ha
+Potassium (K)           210         kg/ha
+pH                      6.8

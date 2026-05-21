@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Soil Nutrient Analyzer</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ─── SIDEBAR ────────────────────────────────────────────────────────── -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <!-- Custom SVG Leaf Logo -->
+                    <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.8a7 7 0 0 1-9 8.2Z"></path>
+                        <path d="M9 22v-4h4v4"></path>
+                        <path d="M9 18c-4.5 0-5-1.5-7-2"></path>
+                    </svg>
+                    <div class="brand-text">
+                        <span class="brand-title">RNSIT IDPL</span>
+                        <span class="brand-subtitle">AI Soil Nutrient Mapping</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="crop-analyzer">
+                    <i data-lucide="microscope"></i>
+                    <span>Crop Analyzer</span>
+                </button>
+                <button class="nav-item" data-tab="zone-map">
+                    <i data-lucide="map"></i>
+                    <span>Nutrient Zone Map</span>
+                </button>
+                <button class="nav-item" data-tab="satellite-analyzer">
+                    <i data-lucide="satellite"></i>
+                    <span>Satellite Analyzer</span>
+                </button>
+                <button class="nav-item" data-tab="soil-report">
+                    <i data-lucide="clipboard-list"></i>
+                    <span>Soil Report Advisor</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-widgets">
+                <div class="widget-card stats-card">
+                    <h4>📊 Model Statistics</h4>
+                    <div class="stat-item">
+                        <span class="stat-label">Test Accuracy</span>
+                        <span class="stat-value" id="stat-test-acc">--%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">CV Score (5-Fold)</span>
+                        <span class="stat-value" id="stat-cv-score">--%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Training Records</span>
+                        <span class="stat-value" id="stat-records">--</span>
+                    </div>
+                </div>
+
+                <div class="widget-card theme-widget">
+                    <span class="widget-label">Theme Mode</span>
+                    <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle dark mode">
+                        <i data-lucide="sun" class="sun-icon"></i>
+                        <i data-lucide="moon" class="moon-icon"></i>
+                        <span id="theme-status-text">Light Mode</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <span>Phase-II Review · May 2026</span>
+            </div>
+        </aside>
+
+        <!-- ─── MAIN CONTENT ────────────────────────────────────────────────────── -->
+        <main class="main-panel">
+            <header class="main-header">
+                <h1 class="main-title">🌾 AI Soil Nutrient Analyzer</h1>
+                <p class="main-subtitle">Interdisciplinary Project · ECE × CSE-CY · RNSIT</p>
+                <div class="green-divider"></div>
+            </header>
+
+            <div class="tab-content-container">
+                <!-- 🔬 CROP ANALYZER TAB -->
+                <section id="crop-analyzer" class="tab-panel active">
+                    <div class="card">
+                        <h3 class="section-label">Enter Soil Parameters</h3>
+                        <div class="grid-2col">
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="N-input">🌿 Nitrogen (N) <span class="unit">kg/ha</span></label>
+                                    <span class="slider-val-bubble" id="N-val">40</span>
+                                </div>
+                                <input type="range" id="N-input" min="0" max="140" value="40" class="custom-slider">
+                                
+                                <div class="slider-header">
+                                    <label for="P-input">🌾 Phosphorus (P) <span class="unit">kg/ha</span></label>
+                                    <span class="slider-val-bubble" id="P-val">30</span>
+                                </div>
+                                <input type="range" id="P-input" min="0" max="145" value="30" class="custom-slider">
+                                
+                                <div class="slider-header">
+                                    <label for="K-input">🍂 Potassium (K) <span class="unit">kg/ha</span></label>
+                                    <span class="slider-val-bubble" id="K-val">20</span>
+                                </div>
+                                <input type="range" id="K-input" min="0" max="205" value="20" class="custom-slider">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <label for="ph-input">⚗️ pH Level</label>
+                                    <span class="slider-val-bubble" id="ph-val">6.5</span>
+                                </div>
+                                <input type="range" id="ph-input" min="3.5" max="9.0" step="0.1" value="6.5" class="custom-slider">
+                                
+                                <div class="slider-header">
+                                    <label for="temp-input">🌡️ Temperature <span class="unit">°C</span></label>
+                                    <span class="slider-val-bubble" id="temp-val">25</span>
+                                </div>
+                                <input type="range" id="temp-input" min="10" max="50" value="25" class="custom-slider">
+                                
+                                <div class="slider-header">
+                                    <label for="hum-input">💧 Humidity <span class="unit">%</span></label>
+                                    <span class="slider-val-bubble" id="hum-val">65</span>
+                                </div>
+                                <input type="range" id="hum-input" min="20" max="100" value="65" class="custom-slider">
+                                
+                                <div class="slider-header">
+                                    <label for="rain-input">🌧️ Rainfall <span class="unit">mm</span></label>
+                                    <span class="slider-val-bubble" id="rain-val">100</span>
+                                </div>
+                                <input type="range" id="rain-input" min="20" max="300" step="5" value="100" class="custom-slider">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="analyzeSoilBtn">
+                        <i data-lucide="play" class="btn-icon"></i>
+                        <span>Analyze Soil & Get Recommendation</span>
+                    </button>
+
+                    <!-- Crop Prediction Result Blocks -->
+                    <div class="result-container hidden" id="cropResultBlock">
+                        <div class="result-box">
+                            <div class="result-label">🌱 Recommended Crop</div>
+                            <div class="result-crop" id="predictedCropName">Rice</div>
+                            <div class="result-conf">Confidence: HIGH &nbsp;·&nbsp; Random Forest &nbsp;·&nbsp; 200 Trees</div>
+                        </div>
+
+                        <div class="grid-3col">
+                            <div class="nutrient-card">
+                                <div class="nutrient-title">Nitrogen (N)</div>
+                                <div class="nutrient-value" id="card-n-val">40 kg/ha</div>
+                                <span class="badge" id="card-n-badge">MEDIUM</span>
+                            </div>
+                            <div class="nutrient-card">
+                                <div class="nutrient-title">Phosphorus (P)</div>
+                                <div class="nutrient-value" id="card-p-val">30 kg/ha</div>
+                                <span class="badge" id="card-p-badge">MEDIUM</span>
+                            </div>
+                            <div class="nutrient-card">
+                                <div class="nutrient-title">Potassium (K)</div>
+                                <div class="nutrient-value" id="card-k-val">20 kg/ha</div>
+                                <span class="badge" id="card-k-badge">LOW</span>
+                            </div>
+                        </div>
+
+                        <div class="fert-card">
+                            <div class="fert-header">📋 Fertilizer Action Plan</div>
+                            <div id="fertAdviceList"></div>
+                        </div>
+
+                        <div class="chart-card card">
+                            <div class="chart-container" style="position: relative; height:300px; width:100%">
+                                <canvas id="nutrientChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 🗺️ NUTRIENT ZONE MAP TAB -->
+                <section id="zone-map" class="tab-panel">
+                    <div class="card">
+                        <h3 class="section-label">📍 Multi-Point Field Samples</h3>
+                        <p class="section-desc">Add soil readings from different spots across your field to generate a spatial nutrient map.</p>
+                        
+                        <div class="table-container">
+                            <table class="data-table" id="samplesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Sample ID</th>
+                                        <th>Location Label</th>
+                                        <th>N <span class="unit">(kg/ha)</span></th>
+                                        <th>P <span class="unit">(kg/ha)</span></th>
+                                        <th>K <span class="unit">(kg/ha)</span></th>
+                                        <th>pH</th>
+                                        <th class="actions-col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows inserted here by js -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-actions">
+                            <button class="secondary-btn btn-sm" id="addSampleRowBtn">
+                                <i data-lucide="plus" class="btn-icon"></i> Add Sample Spot
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="generateMapBtn">
+                        <i data-lucide="map" class="btn-icon"></i>
+                        <span>Generate Nutrient Map</span>
+                    </button>
+
+                    <!-- Spatial map results visualizer -->
+                    <div class="result-container hidden" id="mapResultBlock">
+                        <div class="spatial-maps-grid">
+                            <div class="spatial-card card">
+                                <h4>Nitrogen (N) Zones</h4>
+                                <div class="spatial-grid" id="nZoneGrid"></div>
+                            </div>
+                            <div class="spatial-card card">
+                                <h4>Phosphorus (P) Zones</h4>
+                                <div class="spatial-grid" id="pZoneGrid"></div>
+                            </div>
+                            <div class="spatial-card card">
+                                <h4>Potassium (K) Zones</h4>
+                                <div class="spatial-grid" id="kZoneGrid"></div>
+                            </div>
+                        </div>
+
+                        <div class="spatial-legend">
+                            <div class="legend-item"><span class="legend-dot low"></span> Low</div>
+                            <div class="legend-item"><span class="legend-dot med"></span> Medium</div>
+                            <div class="legend-item"><span class="legend-dot high"></span> High</div>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="section-label">📋 Zone Summary Table</h3>
+                            <div class="table-container">
+                                <table class="summary-table" id="zoneSummaryTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Sample</th>
+                                            <th>Location</th>
+                                            <th>N Zone</th>
+                                            <th>P Zone</th>
+                                            <th>K Zone</th>
+                                            <th>Priority Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Rendered in JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="field-score-card" id="fieldScoreCard">
+                            <h2 id="fieldScoreTitle">🌾 Overall Field Health Score: --%</h2>
+                            <p>Based on N, P, K zone distribution across all field samples</p>
+                        </div>
+
+                        <div class="tip-box">
+                            <p>💡 <b>What this means:</b> This map simulates what precision agriculture systems do with IoT soil sensors across a field. In a production system, GPS coordinates would replace manual location labels, and sensor readings would auto-populate the table. Our ML model can then predict the best crop for each zone independently.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 🛰️ SATELLITE ANALYZER TAB -->
+                <section id="satellite-analyzer" class="tab-panel">
+                    <div class="card">
+                        <h3 class="section-label">🛰️ Satellite & Drone Field Analyzer</h3>
+                        <p class="section-desc">Analyze vegetation and soil health from aerial imagery using computer vision. Upload drone photos, satellite snapshots, or any field photograph.</p>
+                        
+                        <div class="file-uploader" id="imageUploader">
+                            <input type="file" id="imageInput" accept="image/*" class="file-input-hidden">
+                            <i data-lucide="upload-cloud" class="upload-icon"></i>
+                            <p class="upload-text">Drag & drop your field image here, or <span class="upload-browse">browse</span></p>
+                            <span class="file-info" id="imageFileInfo">Allowed formats: JPG, JPEG, PNG</span>
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="analyzeImageBtn" disabled>
+                        <i data-lucide="sparkles" class="btn-icon"></i>
+                        <span>Analyze Field Health</span>
+                    </button>
+
+                    <!-- Image processing results -->
+                    <div class="result-container hidden" id="imageResultBlock">
+                        <div class="grid-2col">
+                            <div class="img-preview-card card">
+                                <h4>Original Field Image</h4>
+                                <div class="img-frame">
+                                    <img id="origImgPreview" src="" alt="Original upload">
+                                </div>
+                            </div>
+                            <div class="img-preview-card card">
+                                <h4>Vegetation Health Map</h4>
+                                <div class="img-frame">
+                                    <img id="classifiedImgPreview" src="" alt="Classified vegetation indexing">
+                                </div>
+                                <div class="classified-legend">
+                                    <span class="legend-item"><span class="legend-dot low"></span> Bare/Stressed</span>
+                                    <span class="legend-item"><span class="legend-dot med"></span> Moderate</span>
+                                    <span class="legend-item"><span class="legend-dot high"></span> Healthy</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="score-banner" id="imageScoreBanner">
+                            <h3 id="imageScoreText">🟢 Field Health Score: --% — GOOD</h3>
+                        </div>
+
+                        <div class="grid-3col">
+                            <div class="metric-card veg-badge">
+                                <span class="metric-lbl">Healthy Vegetation</span>
+                                <span class="metric-val" id="pct-veg">--%</span>
+                            </div>
+                            <div class="metric-card stress-badge">
+                                <span class="metric-lbl">Stressed Vegetation</span>
+                                <span class="metric-val" id="pct-stress">--%</span>
+                            </div>
+                            <div class="metric-card bare-badge">
+                                <span class="metric-lbl">Bare Soil / Low Health</span>
+                                <span class="metric-val" id="pct-bare">--%</span>
+                            </div>
+                        </div>
+
+                        <div class="grid-3col image-nutrients">
+                            <div class="nutrient-card border-green">
+                                <div class="nutrient-title">🌱 Nitrogen (N)</div>
+                                <div class="nutrient-value" id="img-n-status">--</div>
+                            </div>
+                            <div class="nutrient-card border-green">
+                                <div class="nutrient-title">🌿 Phosphorus (P)</div>
+                                <div class="nutrient-value" id="img-p-status">--</div>
+                            </div>
+                            <div class="nutrient-card border-green">
+                                <div class="nutrient-title">🌾 Potassium (K)</div>
+                                <div class="nutrient-value" id="img-k-status">--</div>
+                            </div>
+                        </div>
+
+                        <p class="disclaimer-text">⚠️ Note: Precise nutrient values require lab testing or multispectral sensors. These estimates are based on vegetation density from RGB analysis.</p>
+
+                        <div class="advice-card card">
+                            <h4 id="advice-steps-header">📋 Recommended Next Steps</h4>
+                            <div id="imageStepsList"></div>
+                        </div>
+
+                        <p class="footer-method-text">Analysis method: RGB Vegetation Index (GLI + ExG) | Image resolution processed: 256×256px | This is a visual estimation tool. For precise nutrient mapping, use multispectral sensors (NIR + Red Edge bands) with GPS tagging.</p>
+                    </div>
+                </section>
+
+                <!-- 📋 SOIL REPORT ADVISOR TAB -->
+                <section id="soil-report" class="tab-panel">
+                    <div class="card">
+                        <h3 class="section-label">Soil Health Card Crop Advisor</h3>
+                        <p class="section-desc">Upload a Karnataka Soil Health Card text report to automatically extract nutrient values and get crop recommendations.</p>
+                        
+                        <div class="file-uploader" id="reportUploader">
+                            <input type="file" id="reportInput" accept=".txt" class="file-input-hidden">
+                            <i data-lucide="file-text" class="upload-icon"></i>
+                            <p class="upload-text">Drag & drop your text report (.txt) here, or <span class="upload-browse">browse</span></p>
+                            <span class="file-info" id="reportFileInfo">Allowed format: TXT</span>
+                        </div>
+                    </div>
+
+                    <!-- Soil report parsed results -->
+                    <div class="result-container hidden" id="reportResultBlock">
+                        <div class="grid-2col report-splits">
+                            <div class="card card-inner">
+                                <h4 class="card-inner-title">Extracted Soil Parameters</h4>
+                                <div class="grid-2col metrics-mini-grid">
+                                    <div class="metric-card mini">
+                                        <span class="metric-lbl">🌿 Nitrogen (N)</span>
+                                        <span class="metric-val" id="rep-n-val">-- kg/ha</span>
+                                    </div>
+                                    <div class="metric-card mini">
+                                        <span class="metric-lbl">🌾 Phosphorus (P)</span>
+                                        <span class="metric-val" id="rep-p-val">-- kg/ha</span>
+                                    </div>
+                                    <div class="metric-card mini">
+                                        <span class="metric-lbl">🍂 Potassium (K)</span>
+                                        <span class="metric-val" id="rep-k-val">-- kg/ha</span>
+                                    </div>
+                                    <div class="metric-card mini">
+                                        <span class="metric-lbl">⚗️ pH Level (Raw)</span>
+                                        <span class="metric-val" id="rep-ph-val">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card card-inner">
+                                <h4 class="card-inner-title">Adjust Climate/pH Inputs</h4>
+                                <div class="slider-group-mini">
+                                    <div class="slider-header-mini">
+                                        <label for="rep-temp-slider">🌡️ Temperature (°C)</label>
+                                        <span class="mini-bubble" id="rep-temp-lbl">25.0</span>
+                                    </div>
+                                    <input type="range" id="rep-temp-slider" min="10" max="50" step="0.5" value="25.0" class="custom-slider mini-slider">
+
+                                    <div class="slider-header-mini">
+                                        <label for="rep-hum-slider">💧 Humidity (%)</label>
+                                        <span class="mini-bubble" id="rep-hum-lbl">65.0</span>
+                                    </div>
+                                    <input type="range" id="rep-hum-slider" min="20" max="100" step="1.0" value="65.0" class="custom-slider mini-slider">
+
+                                    <div class="slider-header-mini">
+                                        <label for="rep-rain-slider">🌧️ Rainfall (mm)</label>
+                                        <span class="mini-bubble" id="rep-rain-lbl">100.0</span>
+                                    </div>
+                                    <input type="range" id="rep-rain-slider" min="20" max="300" step="5.0" value="100.0" class="custom-slider mini-slider">
+
+                                    <div class="slider-header-mini">
+                                        <label for="rep-ph-slider">⚗️ pH Level (Adjustable)</label>
+                                        <span class="mini-bubble" id="rep-ph-lbl">6.5</span>
+                                    </div>
+                                    <input type="range" id="rep-ph-slider" min="3.5" max="9.0" step="0.1" value="6.5" class="custom-slider mini-slider">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recommend-banner" id="advisorRecommendBlock">
+                            <h3 id="rep-crop-recommendation">🌱 Recommended Crop to Grow: --</h3>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="section-label">📋 Interpretation Table</h3>
+                            <div class="table-container">
+                                <table class="interpretation-table" id="interpretationTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Extracted/Adjusted Value</th>
+                                            <th>Status/Classification</th>
+                                            <th>Ideal Target for Crop (from CSV)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Rendered in JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <button class="primary-btn" id="downloadDocReportBtn">
+                            <i data-lucide="download" class="btn-icon"></i>
+                            <span>Download Soil Advisor Summary (MS Word Document)</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer area -->
+            <footer class="footer-bar">
+                AI-Based Soil Nutrient Mapping System &nbsp;·&nbsp; RNSIT IDPL Phase-II &nbsp;·&nbsp; May 2026<br>
+                <b>Team:</b> Partha Rama Krishna, Shamanth R, Pranav P, Sharath Kashyap, Soorya K S, Srinivas Narayan<br>
+                <b>Supervisor:</b> Dr. Prabhavathi C N
+            </footer>
+        </main>
+    </div>
+
+    <!-- Custom Script File -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

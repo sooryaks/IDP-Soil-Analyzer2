@@ -1,0 +1,10 @@
+Flask
+gunicorn
+pandas
+numpy
+scikit-learn
+matplotlib
+joblib
+requests
+Pillow
+python-docx
